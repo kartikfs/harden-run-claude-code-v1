@@ -1,9 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 
-const url  = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const key  = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-export const supabase = createClient(url, key);
+function getClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error("Supabase env vars not set.");
+  return createClient(url, key);
+}
 
 // ─── Free-email domain blocklist ─────────────────────────────────
 const FREE_DOMAINS = new Set([
@@ -27,7 +29,7 @@ export async function joinWaitlist(email: string): Promise<{ error: string | nul
     return { error: "Please use your work email — Harder is enterprise-only." };
   }
 
-  const { error } = await supabase
+  const { error } = await getClient()
     .from("waitlist")
     .insert([{ email: email.toLowerCase().trim() }]);
 
